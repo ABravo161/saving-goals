@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mis objetivos de ahorro</title>
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--text:#1d2320;--muted:#6b756f;--line:#e3e1da;--accent:#1f9d6b;--empty:#e9e7e0;--shadow:0 1px 3px rgba(0,0,0,.08);
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121614;--card:#1b211e;--text:#eef2ef;--muted:#93a099;--line:#2b332f;--accent:#38c48c;--empty:#2a312d;--shadow:none}}
+:root[data-theme="dark"]{--bg:#121614;--card:#1b211e;--text:#eef2ef;--muted:#93a099;--line:#2b332f;--accent:#38c48c;--empty:#2a312d;--shadow:none}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+main{max-width:980px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:1.6rem;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:12px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.head h2{font-size:1.1rem;margin:0}
+.x,.eb{background:none;border:0;color:var(--muted);cursor:pointer;font-size:1.1rem}
+.ed{display:none;flex-direction:column;gap:8px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.ed.on{display:flex}
+.icons{display:flex;flex-wrap:wrap;gap:6px}
+.ic{width:42px;height:42px;padding:6px;border:1px solid var(--line);border-radius:10px;background:var(--card);cursor:pointer}
+.ic svg{width:100%;height:100%;fill:var(--muted);display:block}
+.ic.on{border-color:var(--accent);background:var(--bg)}
+.ic.on svg{fill:var(--accent)}
+.ed .lb{font-size:.8rem;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+.new .icons{flex:1 1 100%}
+.ed label{font-size:.8rem;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+.ed .row{justify-content:flex-end}
+.ed .cn{font:inherit;background:none;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:9px 14px;cursor:pointer}
+svg.art{width:150px;height:150px;margin:0 auto;display:block}
+.bg{fill:var(--empty)}
+.fillr{fill:var(--accent);transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+.ol{fill:none;stroke:var(--muted);stroke-width:1.5;stroke-linejoin:round}
+.pct{text-align:center;font-size:2rem;font-weight:700;color:var(--accent);line-height:1}
+.amt{text-align:center;color:var(--muted);font-size:.92rem}
+.bar{height:8px;background:var(--empty);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.row{display:flex;gap:8px}
+input,select{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 11px;min-width:0}
+.row input{flex:1}
+button.p{font:inherit;font-weight:600;background:var(--accent);color:#fff;border:0;border-radius:10px;padding:9px 14px;cursor:pointer}
+button.p:active{transform:scale(.97)}
+button.u{font:inherit;font-size:.82rem;background:none;border:0;color:var(--muted);cursor:pointer;text-decoration:underline;align-self:center}
+.done{text-align:center;color:var(--accent);font-weight:600;min-height:1.2em}
+.new{margin-top:24px;background:var(--card);border:1px dashed var(--line);border-radius:16px;padding:16px}
+.new h3{margin:0 0 10px;font-size:1rem}
+.new .row{flex-wrap:wrap}
+.new input,.new select{flex:1 1 140px}
+</style>
+</head>
+<body>
+<main>
+<h1>Mis objetivos de ahorro</h1>
+<p class="sub">Agregá ahorro y mirá cómo se va llenando tu meta.</p>
+<div class="grid" id="grid"></div>
+<form class="new" id="newForm" onsubmit="return false">
+<h3>Nuevo objetivo</h3>
+<div class="row">
+<input id="nName" placeholder="Nombre (ej: Casa)" maxlength="30">
+<input id="nTarget" type="number" min="1" inputmode="decimal" placeholder="Meta">
+<select id="nCur"><option>USD</option><option>ARS</option><option>EUR</option><option>BRL</option><option>MXN</option><option>CLP</option></select>
+<div class="icons" id="nIcon"></div>
+<button class="p" id="nAdd" type="button">Crear</button>
+</div>
+</form>
+</main>
+<script>
+const SHAPES={
+house:'<path d="M50 10 L92 46 H82 V88 H18 V46 H8 Z"/>',
+car:'<path d="M6 66 L15 48 Q18 42 25 42 H64 Q71 42 76 48 L88 57 Q95 59 95 66 V74 H6 Z"/><circle cx="28" cy="76" r="10"/><circle cx="74" cy="76" r="10"/>',
+plane:'<path d="M50 6 L58 38 L94 58 V68 L58 57 L56 80 L68 88 V94 L50 89 L32 94 V88 L44 80 L42 57 L6 68 V58 L42 38 Z"/>',
+laptop:'<path d="M20 22 H80 V62 H20 Z"/><path d="M8 68 H92 L86 80 H14 Z"/>',
+grad:'<path d="M50 20 L94 40 L50 60 L6 40 Z"/><path d="M24 54 V74 Q50 90 76 74 V54 L50 66 Z"/>',
+gift:'<path d="M12 36 H88 V50 H12 Z"/><path d="M18 52 H82 V88 H18 Z"/><path d="M50 36 C30 36 28 14 40 14 C48 14 50 28 50 36 C50 28 52 14 60 14 C72 14 70 36 50 36 Z"/>',
+heart:'<path d="M50 88 C10 56 6 30 26 20 C38 14 48 22 50 30 C52 22 62 14 74 20 C94 30 90 56 50 88 Z"/>',
+phone:'<path d="M30 8 H70 Q76 8 76 14 V86 Q76 92 70 92 H30 Q24 92 24 86 V14 Q24 8 30 8 Z"/>'};
+const picker=()=>Object.keys(SHAPES).map(k=>`<button type="button" class="ic" data-i="${k}"><svg viewBox="0 0 100 100">${SHAPES[k]}</svg></button>`).join('');
+const setIcon=(b,v)=>{b.dataset.v=v;b.querySelectorAll('.ic').forEach(x=>x.classList.toggle('on',x.dataset.i===v))};
+const getIcon=b=>b.dataset.v||'house';
+const CURS=['USD','ARS','EUR','BRL','MXN','CLP'];
+const fmt=(n,c)=>(c||'USD')+' '+Math.round(n).toLocaleString('es-AR');
+let goals=[];
+try{goals=JSON.parse(localStorage.getItem('goals')||'null')||[]}catch(e){}
+if(!goals.length)goals=[{id:1,name:'Casa',target:70000,saved:0,icon:'house'}];
+const save=()=>{try{localStorage.setItem('goals',JSON.stringify(goals))}catch(e){}};
+const grid=document.getElementById('grid');
+const el={};
+
+function build(g){
+const c=document.createElement('div');c.className='card';
+const s=SHAPES[g.icon]||SHAPES.house;
+c.innerHTML=`<div class="head"><h2></h2><div><button class="eb" title="Editar">✎</button><button class="x" title="Eliminar">✕</button></div></div>
+<div class="ed"><label>Nombre<input class="en" maxlength="30"></label><div class="lb">Icono<div class="icons es"></div></div><label>Moneda<select class="ec">${CURS.map(x=>`<option>${x}</option>`).join('')}</select></label><label>Monto objetivo<input class="et" type="number" min="1" inputmode="decimal"></label><label>Monto ahorrado<input class="ei" type="number" min="0" inputmode="decimal"></label><div class="row"><button class="cn" type="button">Cancelar</button><button class="p ok" type="button">Guardar</button></div></div>
+<svg class="art" viewBox="0 0 100 100"><defs><clipPath id="cp${g.id}">${s}</clipPath></defs>
+<g class="bg">${s}</g><g clip-path="url(#cp${g.id})"><rect class="fillr" x="0" y="0" width="100" height="100" style="transform:translateY(100px)"/></g><g class="ol">${s}</g></svg>
+<div class="pct"></div><div class="amt"></div><div class="bar"><i style="width:0"></i></div><div class="done"></div>
+<div class="row"><input type="number" min="0" inputmode="decimal" placeholder="Monto en USD"><button class="p">+ Agregar ahorro</button></div>
+<button class="u">Deshacer último</button>`;
+c.querySelector('h2').textContent=g.name;
+const inp=c.querySelector('.row input');
+const add=()=>{const v=parseFloat(inp.value);if(!(v>0))return;g.hist=(g.hist||[]);g.hist.push(v);g.saved+=v;inp.value='';save();update(g)};
+c.querySelector('.row .p:not(.ok)').onclick=add;
+inp.onkeydown=e=>{if(e.key==='Enter')add()};
+c.querySelector('.u').onclick=()=>{if(g.hist&&g.hist.length){g.saved=Math.max(0,g.saved-g.hist.pop());save();update(g)}};
+const xb=c.querySelector('.x');let xt;
+xb.onclick=()=>{
+if(xb.dataset.sure){clearTimeout(xt);goals=goals.filter(x=>x!==g);save();c.remove();delete el[g.id];return}
+xb.dataset.sure='1';xb.textContent='¿Eliminar? Tocá de nuevo';xb.style.color='#d64545';
+xt=setTimeout(()=>{delete xb.dataset.sure;xb.textContent='✕';xb.style.color=''},3000)};
+const ed=c.querySelector('.ed'),en=ed.querySelector('.en'),es=ed.querySelector('.es'),ei=ed.querySelector('.ei'),ec=ed.querySelector('.ec'),et=ed.querySelector('.et');
+es.innerHTML=picker();es.onclick=e=>{const b=e.target.closest('.ic');if(b)setIcon(es,b.dataset.i)};
+c.querySelector('.eb').onclick=()=>{en.value=g.name;setIcon(es,g.icon);ec.value=g.cur||'USD';et.value=g.target;ei.value=g.saved;ed.classList.toggle('on')};
+ed.querySelector('.cn').onclick=()=>ed.classList.remove('on');
+ed.querySelector('.ok').onclick=()=>{
+const n=en.value.trim(),v=parseFloat(ei.value),t=parseFloat(et.value);if(!n||!(v>=0)||!(t>0))return;
+g.name=n;g.target=t;g.icon=getIcon(es);g.cur=ec.value;if(v!==g.saved){g.saved=v;g.hist=[]}
+save();c.querySelector('h2').textContent=n;
+const sh=SHAPES[g.icon]||SHAPES.house;
+c.querySelector('clipPath').innerHTML=sh;c.querySelector('.bg').innerHTML=sh;c.querySelector('.ol').innerHTML=sh;
+ed.classList.remove('on');update(g)};
+grid.appendChild(c);el[g.id]=c;
+requestAnimationFrame(()=>requestAnimationFrame(()=>update(g)));
+}
+function update(g){
+const c=el[g.id];if(!c)return;
+const p=Math.min(1,g.saved/g.target);
+c.querySelector('.fillr').style.transform=`translateY(${(1-p)*100}px)`;
+c.querySelector('.bar i').style.width=p*100+'%';
+c.querySelector('.pct').textContent=(p*100).toFixed(p>0&&p<.1?1:0)+'%';
+c.querySelector('.amt').textContent=fmt(g.saved,g.cur)+' de '+fmt(g.target,g.cur);
+c.querySelector('.row input').placeholder='Monto en '+(g.cur||'USD');
+c.querySelector('.done').textContent=p>=1?'🎉 ¡Objetivo cumplido!':(g.saved>0?'Faltan '+fmt(g.target-g.saved,g.cur):'');
+}
+goals.forEach(build);
+const nI=document.getElementById('nIcon');nI.innerHTML=picker();setIcon(nI,'house');
+nI.onclick=e=>{const b=e.target.closest('.ic');if(b)setIcon(nI,b.dataset.i)};
+document.getElementById('nAdd').onclick=()=>{
+const name=document.getElementById('nName').value.trim(),t=parseFloat(document.getElementById('nTarget').value);
+if(!name||!(t>0))return;
+const g={id:Date.now(),name,target:t,saved:0,cur:document.getElementById('nCur').value,icon:getIcon(document.getElementById('nIcon')),hist:[]};
+goals.push(g);save();build(g);
+document.getElementById('nName').value='';document.getElementById('nTarget').value='';
+};
+</script>
+</body>
+</html>
